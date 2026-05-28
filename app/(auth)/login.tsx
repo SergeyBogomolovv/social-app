@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -82,7 +83,7 @@ function FloatingCircle({ size, x, y, delay }: { size: number; x: number; y: num
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, users } = useAuth();
+  const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
@@ -136,13 +137,13 @@ export default function LoginScreen() {
       withTiming(0.94, { duration: 100 }),
       withSpring(1, { damping: 10 })
     );
-    // allow any login if no users registered yet (demo mode)
-    if (users.length === 0) {
-      setTimeout(() => router.replace('/(tabs)/home'), 200);
+    if (!email.trim() || !password) {
+      setError('Введите email и пароль');
       return;
     }
     const ok = await login(email, password);
     if (ok) {
+      Alert.alert('Успешно', 'Авторизация прошла успешно');
       setTimeout(() => router.replace('/(tabs)/home'), 200);
     } else {
       setError('Неверный email или пароль');

@@ -1,7 +1,8 @@
-import { Tabs } from 'expo-router';
-import { Platform, View, StyleSheet } from 'react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { ActivityIndicator, Platform, View, StyleSheet } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../../store/auth';
 
 function TabBarBackground() {
   if (Platform.OS === 'ios') {
@@ -11,6 +12,18 @@ function TabBarBackground() {
 }
 
 export default function TabsLayout() {
+  const { currentUser, isReady } = useAuth();
+
+  if (!isReady) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a1a2e' }}>
+        <ActivityIndicator color="#e94560" />
+      </View>
+    );
+  }
+
+  if (!currentUser) return <Redirect href="/(auth)/login" />;
+
   return (
     <Tabs
       screenOptions={{
@@ -45,6 +58,20 @@ export default function TabsLayout() {
         options={{
           title: 'Создать',
           tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="gallery"
+        options={{
+          title: 'GIF',
+          tabBarIcon: ({ color, size }) => <Ionicons name="images" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="contacts"
+        options={{
+          title: 'Контакты',
+          tabBarIcon: ({ color, size }) => <Ionicons name="call" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

@@ -8,7 +8,10 @@ import {
   Image,
   RefreshControl,
   Platform,
+  Share,
+  Alert,
 } from 'react-native';
+import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,6 +61,23 @@ function PostCard({ post, viewerEmail, onLikeToggle }: {
     onLikeToggle(post.id, result.liked, result.likes);
   };
 
+  const handleShare = async () => {
+    const message = `${post.userName} в Pulse:\n\n${post.text || 'Публикация с фото'}`;
+    try {
+      if (post.imageUri && await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(post.imageUri, {
+          dialogTitle: 'Поделиться публикацией',
+          mimeType: 'image/jpeg',
+          UTI: 'public.jpeg',
+        });
+        return;
+      }
+      await Share.share({ message, url: post.imageUri ?? undefined });
+    } catch {
+      Alert.alert('Ошибка', 'Не удалось поделиться публикацией');
+    }
+  };
+
   return (
     <Animated.View style={[styles.postCard, cardStyle]}>
       <View style={styles.postHeader}>
@@ -94,7 +114,7 @@ function PostCard({ post, viewerEmail, onLikeToggle }: {
           <Text style={styles.actionCount}>0</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionBtn} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.actionBtn} activeOpacity={0.7} onPress={handleShare}>
           <Ionicons name="share-social-outline" size={20} color="#8892a4" />
         </TouchableOpacity>
       </View>

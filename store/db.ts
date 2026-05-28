@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import * as FileSystem from 'expo-file-system/legacy';
+import { File, Paths } from 'expo-file-system';
 
 const db = SQLite.openDatabaseSync('pulse.db');
 
@@ -42,9 +42,10 @@ export async function createPost(
   let imageUri: string | null = null;
   if (sourceImageUri) {
     const filename = `post_${Date.now()}.jpg`;
-    const dest = `${FileSystem.documentDirectory}${filename}`;
-    await FileSystem.copyAsync({ from: sourceImageUri, to: dest });
-    imageUri = dest;
+    const source = new File(sourceImageUri);
+    const dest = new File(Paths.document, filename);
+    await source.copy(dest, { overwrite: true });
+    imageUri = dest.uri;
   }
   const now = Date.now();
   const result = await db.runAsync(

@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -61,6 +62,7 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
 
   const slideX = useSharedValue(0);
   const containerOpacity = useSharedValue(0);
@@ -84,13 +86,23 @@ export default function RegisterScreen() {
   }));
 
   const goNext = async () => {
+    setError('');
     if (step < 2) {
       buttonScale.value = withSequence(
         withTiming(0.94, { duration: 80 }),
         withSpring(1, { damping: 10 })
       );
+      if (step === 0 && !name.trim()) {
+        setError('Введите имя');
+        return;
+      }
       if (step === 1) {
-        await register(name, email, password);
+        const result = await register(name, email, password, confirmPassword);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        Alert.alert('Успешно', 'Регистрация прошла успешно');
       }
       setStep(step + 1);
     } else {
@@ -146,6 +158,7 @@ export default function RegisterScreen() {
 
         <Animated.View style={[styles.card, containerStyle]}>
           {renderStep()}
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <Animated.View style={buttonAnimStyle}>
             <TouchableOpacity onPress={goNext} activeOpacity={0.9}>
@@ -244,6 +257,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   nextBtnText: { color: 'white', fontSize: 17, fontWeight: '700' },
+  errorText: { color: '#fca5a5', fontSize: 13, marginBottom: 14, lineHeight: 18 },
   successContent: { alignItems: 'center', paddingVertical: 20 },
   successCircle: { marginBottom: 20 },
   successTitle: { fontSize: 26, fontWeight: '800', color: 'white', marginBottom: 10 },
