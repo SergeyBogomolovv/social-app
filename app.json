@@ -1,13 +1,18 @@
 {
   "expo": {
-    "name": "auth-app",
+    "name": "Pulse",
     "slug": "auth-app",
+    "scheme": "pulse",
+    "newArchEnabled": true,
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pulse использует фото для публикации постов"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +25,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ]
   }
 }
